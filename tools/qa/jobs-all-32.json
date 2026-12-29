@@ -1,0 +1,258 @@
+[
+  {
+    "move": "2HK",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "2LP",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "HK",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "HP",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "LK",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "LP",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SP1",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SP1_EX",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SP2",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SP2_EX",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SP3",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SP3_EX",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SUPER",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "THROW",
+    "folder": "贴身150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "THROW",
+    "folder": "贴身60px",
+    "gap": 60,
+    "maxFrame": 110,
+    "tail": 45,
+    "air": false
+  },
+  {
+    "move": "2LP",
+    "folder": "贴身90px",
+    "gap": 90,
+    "maxFrame": 80,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "JHP",
+    "folder": "跳跃出招_距150px",
+    "gap": 150,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": true
+  },
+  {
+    "move": "JHP",
+    "folder": "跳跃出招_距60px",
+    "gap": 60,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": true
+  },
+  {
+    "move": "2HK",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "2LP",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "HK",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "HP",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "LK",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "LP",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SP1",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 130,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SP1_EX",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 130,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SP2",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SP2_EX",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SP3",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SP3_EX",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "SUPER",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  },
+  {
+    "move": "THROW",
+    "folder": "默认距离",
+    "gap": null,
+    "maxFrame": 110,
+    "tail": 10,
+    "air": false
+  }
+]

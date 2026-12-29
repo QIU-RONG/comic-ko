@@ -1,0 +1,18 @@
+# Offline source artwork & raw frames (runtime uses assets/atlases/*.webp)
+assets/raw/
+assets/refs/
+assets/sprites/
+assets/vfx/
+
+# Local QA captures, temp files & backups
+qa-review/
+tmp_vfx/
+backup-ui-v1/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log

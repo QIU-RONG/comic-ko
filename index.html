@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>COMIC KO — 港漫街机格斗</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%2315171c'/%3E%3Cpolygon points='0,0 44,0 28,64 0,64' fill='%23d8341f'/%3E%3Cpolygon points='46,0 52,0 36,64 30,64' fill='%23f3f1ec'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='30' fill='%2315171c' stroke='%23f3f1ec' stroke-width='2' paint-order='stroke'%3EKO%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage-frame">
+      <canvas id="game-canvas" width="1280" height="720" tabindex="0"></canvas>
+
+      <!-- 实战暂停入口：键鼠模式隐藏，首次对战短暂显示轻提示；触屏模式显示 44×44 暂停键 -->
+      <div id="esc-pause-hint" class="hidden" aria-hidden="true">Esc 暂停</div>
+      <button id="battle-menu-tag" class="hidden" type="button" aria-label="暂停" title="暂停 / 出招表 (Esc / P)">
+        <span></span>
+        <span></span>
+      </button>
+
+      <!-- 训练场连段试炼顶部紧凑步骤条 HUD -->
+      <div id="trial-hud" class="trial-hud hidden" aria-label="连段试炼进度">
+        <div class="trial-hud-head">
+          <div class="trial-hud-title-wrap">
+            <span class="trial-hud-badge" id="trial-hud-badge">试炼 1/4</span>
+            <span class="trial-hud-title" id="trial-hud-title">基础目押确认</span>
+            <span class="trial-hud-done hidden" id="trial-hud-done">已通关</span>
+          </div>
+          <div class="trial-hud-actions">
+            <button id="btn-hud-trial-prev" class="trial-mini-btn" type="button" title="上一关">‹</button>
+            <button id="btn-hud-trial-reset" class="trial-mini-btn" type="button" title="复位位置 (R)">复位</button>
+            <button id="btn-hud-trial-next" class="trial-mini-btn" type="button" title="下一关">›</button>
+            <button id="btn-hud-trial-exit" class="trial-mini-btn trial-exit-btn" type="button" title="退出连段试炼">退出</button>
+          </div>
+        </div>
+        <div class="trial-steps" id="trial-steps"></div>
+        <div class="trial-clear-stamp hidden" id="trial-clear-stamp">极意达成！</div>
+      </div>
+
+      <!-- ==================== 标题封面：港漫斜切纸面 + 单张炎刃主视觉 ==================== -->
+      <section id="screen-title" class="overlay" data-hero="blaze">
+        <div class="title-key-art" aria-hidden="true">
+          <img src="assets/blaze_super.jpg" alt="" />
+        </div>
+
+        <div class="title-paper-pane" aria-hidden="true"></div>
+
+        <h1 class="title-brush-logo" aria-label="激斗">
+          <span>激</span>
+          <span>斗</span>
+        </h1>
+        <div class="title-sub-logo">COMIC KO</div>
+
+        <nav class="title-menu" id="arcade-menu" aria-label="游戏模式">
+          <button class="title-menu-item active" data-mode="arcade" data-idx="0" data-desc="四关连战，挑战终极觉醒首领" type="button">
+            <span>街机闯关</span>
+          </button>
+          <button class="title-menu-item" data-mode="1v1_ai" data-idx="1" data-desc="三局两胜，对战电脑" type="button">
+            <span>1V1 对战</span>
+          </button>
+          <button class="title-menu-item" data-mode="3v3_ai" data-idx="2" data-desc="三人组队，逐一决胜" type="button">
+            <span>3V3 车轮战</span>
+          </button>
+          <button class="title-menu-item" data-mode="1v1_pvp" data-idx="3" data-desc="双人同机，本地切磋" type="button">
+            <span>双人对战</span>
+          </button>
+          <button class="title-menu-item" data-mode="training" data-idx="4" data-desc="自由演练，判定框与帧数" type="button">
+            <span>训练场</span>
+          </button>
+        </nav>
+
+        <div class="title-menu-desc" id="menu-desc">四关连战，挑战终极觉醒首领</div>
+
+        <div class="title-switches">
+          <button class="title-switch" id="btn-diff-toggle" type="button">
+            难度：<span id="diff-val">普通</span>
+          </button>
+          <button class="title-switch" id="btn-title-mute" type="button">
+            声音：<span id="sound-val">开</span>
+          </button>
+          <button class="title-switch" id="btn-title-help" type="button">出招表</button>
+        </div>
+      </section>
+
+      <!-- ==================== 选人界面：港漫三栏双侧斜切对峙 ==================== -->
+      <section id="screen-select" class="overlay hidden">
+        <header class="select-topbar">
+          <div class="select-top-left">
+            <button id="btn-select-back" class="select-back-btn" type="button">‹ 返回</button>
+          </div>
+          <div class="select-top-center">
+            <span class="select-mode-label" id="select-mode-title">1V1 对战</span>
+            <h2 class="select-hint-title" id="select-hint">选择你的角色</h2>
+          </div>
+          <div class="select-top-right"></div>
+        </header>
+
+        <div class="select-body">
+          <!-- 左侧墨栏（1P） -->
+          <aside class="select-side-rail rail-p1" id="rail-p1">
+            <div class="select-side-tag tag-solid" id="p1-side-tag">1P</div>
+            <div class="select-rail-name" id="p1-zh-name">炎刃</div>
+            <div class="select-rail-arch" id="p1-arch">均衡</div>
+            <button class="select-palette-btn" id="btn-p1-palette" type="button" title="按 Shift 切换配色"><span class="palette-dot" id="p1-palette-dot"></span><span id="p1-palette-name">原色</span></button>
+            <div class="select-stats" id="p1-stats"></div>
+            <div class="select-team-col hidden" id="p1-team-plates"></div>
+          </aside>
+
+          <!-- 中央双色 12° 纸色分格对峙框（立绘置于分格背景层之上，避免被中线裁断拳头） -->
+          <div class="select-duel-frame" id="select-duel-frame">
+            <div class="duel-half duel-half-p1" id="duel-p1"></div>
+            <div class="duel-half duel-half-p2" id="duel-p2"></div>
+            <img class="duel-cutout duel-cutout-p1" id="p1-art" src="assets/ui/blaze_cutout.png" alt="" />
+            <img class="duel-cutout duel-cutout-p2" id="p2-art" src="assets/ui/vexa_cutout.png" alt="" />
+          </div>
+
+          <!-- 右侧墨栏（2P / 电脑 / 木桩） -->
+          <aside class="select-side-rail rail-p2" id="rail-p2">
+            <div class="select-side-tag tag-outline" id="p2-side-tag">电脑</div>
+            <div class="select-rail-name" id="p2-zh-name">岚</div>
+            <div class="select-rail-arch" id="p2-arch">高速</div>
+            <button class="select-palette-btn" id="btn-p2-palette" type="button" title="切换 2P 配色"><span class="palette-dot" id="p2-palette-dot"></span><span id="p2-palette-name">原色</span></button>
+            <div class="select-stats" id="p2-stats"></div>
+            <div class="select-team-col hidden" id="p2-team-plates"></div>
+          </aside>
+        </div>
+
+        <footer class="select-bottom">
+          <div class="roster-strip" id="fighter-cards"></div>
+          <button id="btn-select-start" class="select-start-btn hidden" type="button">开战</button>
+        </footer>
+      </section>
+
+      <!-- ==================== 暂停 / 出招表 / 设置 / 训练设置 ==================== -->
+      <section id="screen-pause" class="overlay hidden" aria-label="暂停菜单">
+        <!-- 首层视图：极简垂直动作列表 + 压暗角色立绘 -->
+        <div class="pause-view pause-menu-view" id="pause-view-menu">
+          <div class="pause-menu-left">
+            <h2 class="pause-brush-title">暂停</h2>
+            <nav class="pause-action-list" aria-label="暂停操作">
+              <button id="btn-pause-resume" class="pause-action-item active" type="button"><span>继续</span></button>
+              <button id="btn-pause-moves" class="pause-action-item" type="button"><span>出招表</span></button>
+              <button id="btn-pause-training" class="pause-action-item hidden" type="button"><span>训练设置</span></button>
+              <button id="btn-pause-settings" class="pause-action-item" type="button"><span>设置</span></button>
+              <button id="btn-pause-restart" class="pause-action-item" type="button"><span>重新开始</span></button>
+              <button id="btn-pause-select" class="pause-action-item" type="button"><span>更换角色</span></button>
+              <button id="btn-pause-title" class="pause-action-item" type="button"><span>返回标题</span></button>
+            </nav>
+
+            <!-- 破坏性操作二次确认条 -->
+            <div class="pause-confirm-bar hidden" id="pause-confirm-bar" role="alertdialog" aria-live="polite">
+              <span class="pause-confirm-text" id="pause-confirm-text">确定要重新开始当前对局？</span>
+              <div class="pause-confirm-btns">
+                <button id="btn-confirm-ok" class="pause-confirm-btn active" type="button">确认</button>
+                <button id="btn-confirm-cancel" class="pause-confirm-btn" type="button">取消</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pause-menu-right" aria-hidden="true">
+            <img id="pause-hero-art" class="pause-hero-art" src="assets/ui/blaze_cutout.png" alt="" />
+          </div>
+        </div>
+
+        <!-- 二级视图 1：出招表 -->
+        <div class="pause-view pause-sub-view hidden" id="pause-view-moves">
+          <header class="pause-sub-header">
+            <button id="btn-moves-back" class="pause-back-btn" type="button">‹ 返回</button>
+            <div class="moves-tabs" role="tablist" aria-label="出招表切换">
+              <button class="moves-tab active" data-mtab="blaze" type="button">炎刃</button>
+              <button class="moves-tab" data-mtab="vexa" type="button">岚</button>
+              <button class="moves-tab" data-mtab="titan" type="button">铁岳</button>
+              <button class="moves-tab" data-mtab="kage" type="button">夜鸦</button>
+              <button class="moves-tab" data-mtab="controls" type="button">基础键位</button>
+            </div>
+          </header>
+
+          <div class="pause-sub-body">
+            <div class="moves-table-wrap" id="moves-table-wrap"></div>
+            <div class="moves-controls-wrap hidden" id="moves-controls-wrap"></div>
+          </div>
+        </div>
+
+        <!-- 二级视图 2：设置 -->
+        <div class="pause-view pause-sub-view hidden" id="pause-view-settings">
+          <header class="pause-sub-header">
+            <button id="btn-settings-back" class="pause-back-btn" type="button">‹ 返回</button>
+            <h2 class="pause-sub-title">设置</h2>
+          </header>
+
+          <div class="pause-sub-body">
+            <div class="settings-list">
+              <div class="settings-row">
+                <span class="settings-label">声音</span>
+                <div class="settings-opts">
+                  <button id="btn-pause-mute" class="opt-btn active" type="button">开</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">配乐曲目</span>
+                <div class="settings-opts" id="bgm-track-btns">
+                  <button class="opt-btn active" data-bgm="auto" type="button">自动</button>
+                  <button class="opt-btn" data-bgm="rooftop" type="button">天台</button>
+                  <button class="opt-btn" data-bgm="boss" type="button">决战</button>
+                  <button class="opt-btn" data-bgm="select" type="button">街头</button>
+                  <button class="opt-btn" data-bgm="training" type="button">训练</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">配乐音量</span>
+                <div class="settings-opts" id="bgm-vol-btns">
+                  <button class="opt-btn" data-bgm-vol="0" type="button">关</button>
+                  <button class="opt-btn" data-bgm-vol="0.4" type="button">40%</button>
+                  <button class="opt-btn active" data-bgm-vol="0.7" type="button">70%</button>
+                  <button class="opt-btn" data-bgm-vol="1" type="button">100%</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">音效音量</span>
+                <div class="settings-opts" id="sfx-vol-btns">
+                  <button class="opt-btn" data-sfx-vol="0" type="button">关</button>
+                  <button class="opt-btn" data-sfx-vol="0.4" type="button">40%</button>
+                  <button class="opt-btn" data-sfx-vol="0.7" type="button">70%</button>
+                  <button class="opt-btn active" data-sfx-vol="1" type="button">100%</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">触控按键</span>
+                <div class="settings-opts">
+                  <button id="btn-pause-touch" class="opt-btn" type="button">关</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">按键历史</span>
+                <div class="settings-opts" id="history-mode-btns">
+                  <button class="opt-btn" data-hmode="off" type="button">隐藏</button>
+                  <button class="opt-btn" data-hmode="mini" type="button">透明浮标</button>
+                  <button class="opt-btn" data-hmode="full" type="button">完整面板</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">震屏强度</span>
+                <div class="settings-opts" id="shake-level-btns">
+                  <button class="opt-btn" data-slevel="standard" type="button">标准</button>
+                  <button class="opt-btn" data-slevel="soft" type="button">柔和</button>
+                  <button class="opt-btn" data-slevel="off" type="button">关闭</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">减弱闪光</span>
+                <div class="settings-opts">
+                  <button id="btn-pause-reduce-flash" class="opt-btn" type="button">关</button>
+                </div>
+              </div>
+              <div class="settings-row settings-row-records">
+                <div class="settings-records-info">
+                  <span class="settings-label">本地战绩</span>
+                  <span class="settings-records-summary" id="settings-records-summary">0 胜 0 负 · 最高连胜 0 · 最高连击 0</span>
+                </div>
+                <div class="settings-opts">
+                  <button id="btn-reset-records" class="opt-btn" type="button">清空记录</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 二级视图 3：训练设置（仅训练模式可用） -->
+        <div class="pause-view pause-sub-view hidden" id="pause-view-training">
+          <header class="pause-sub-header">
+            <button id="btn-training-back" class="pause-back-btn" type="button">‹ 返回</button>
+            <h2 class="pause-sub-title">训练设置</h2>
+          </header>
+
+          <div class="pause-sub-body">
+            <div class="settings-list">
+              <div class="settings-row">
+                <span class="settings-label">木桩行为</span>
+                <div class="settings-opts" id="dummy-mode-btns">
+                  <button class="opt-btn" data-dmode="stand" type="button">站立靶</button>
+                  <button class="opt-btn" data-dmode="blockAll" type="button">全防</button>
+                  <button class="opt-btn" data-dmode="blockAfterHit" type="button">受击后防</button>
+                  <button class="opt-btn" data-dmode="jump" type="button">起跳</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">判定框与帧数</span>
+                <div class="settings-opts">
+                  <button id="btn-toggle-hitbox" class="opt-btn" type="button">关</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">自动回血</span>
+                <div class="settings-opts">
+                  <button id="btn-train-autoheal" class="opt-btn active" type="button">开</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">连段试炼</span>
+                <div class="settings-opts">
+                  <button id="btn-train-trial-toggle" class="opt-btn" type="button">开启试炼</button>
+                  <button id="btn-train-trial-prev" class="opt-btn" type="button">上一关</button>
+                  <button id="btn-train-trial-next" class="opt-btn" type="button">下一关</button>
+                  <span id="train-trial-progress" class="trial-progress-label">0/4</span>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">快捷操作</span>
+                <div class="settings-opts">
+                  <button id="btn-train-meter" class="opt-btn" type="button">补满气槽</button>
+                  <button id="btn-train-reset" class="opt-btn" type="button">复位位置</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 结算页：满版胜者画面 + 右上竖排对白 ==================== -->
+      <section id="screen-result" class="overlay hidden" aria-label="对局结算">
+        <img id="result-portrait" class="result-bg-art" src="assets/blaze_super.jpg" alt="" />
+        <div class="result-bottom-fade" aria-hidden="true"></div>
+
+        <blockquote class="result-quote" id="result-quote"></blockquote>
+        <div class="result-grade-stamp hidden" id="result-grade-stamp" aria-label="街机通关评级">
+          <span class="grade-letter" id="result-grade-letter">S</span>
+          <span class="grade-caption" id="result-grade-caption">街机全通</span>
+        </div>
+
+        <div class="result-footer">
+          <div class="result-meta">
+            <h2 class="result-title" id="result-title">炎刃 胜</h2>
+            <div class="result-stats" id="result-stats"></div>
+          </div>
+          <nav class="result-actions" aria-label="结算操作">
+            <button id="btn-result-rematch" class="result-btn active" type="button"><span>再来一局</span></button>
+            <button id="btn-result-select" class="result-btn" type="button"><span>更换角色</span></button>
+            <button id="btn-result-title" class="result-btn" type="button"><span>标题</span></button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- ==================== 首屏加载遮罩 ==================== -->
+      <div id="loading-overlay" class="loading-overlay" aria-live="polite" aria-label="资源加载中">
+        <div class="loading-panel">
+          <div class="loading-title">激斗<span>COMIC KO</span></div>
+          <div class="loading-label" id="loading-label">正在装订漫画…</div>
+          <div class="loading-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="loading-bar-fill" id="loading-bar-fill"></div>
+          </div>
+          <div class="loading-pct" id="loading-pct">0%</div>
+        </div>
+      </div>
+
+      <!-- ==================== 分格转场（320ms 12° 斜线合拢/打开） ==================== -->
+      <div id="comic-transition" class="comic-transition hidden" aria-hidden="true">
+        <div class="ct-half ct-left"></div>
+        <div class="ct-half ct-right"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 移动端触控按键（脱离舞台，贴合视口边缘与安全区） ==================== -->
+    <div id="touch-controls" class="hidden" data-hero="blaze" aria-label="触屏街机按键">
+      <div class="touch-stick" id="touch-stick" role="application" aria-label="方向摇杆">
+        <span class="stick-mark stick-up" aria-hidden="true">▲</span>
+        <span class="stick-mark stick-down" aria-hidden="true">▼</span>
+        <span class="stick-mark stick-left" aria-hidden="true">◀</span>
+        <span class="stick-mark stick-right" aria-hidden="true">▶</span>
+        <div class="touch-stick-knob" id="touch-stick-knob"></div>
+      </div>
+
+      <div class="touch-actions">
+        <div class="touch-util-row">
+          <button class="act-btn act-super" data-act="super" type="button">超杀</button>
+          <button class="act-btn act-roll" data-act="roll" type="button">闪</button>
+          <button class="act-btn act-throw" data-act="throw" type="button">投</button>
+        </div>
+        <div class="touch-main-row">
+          <button class="act-btn act-sp" data-act="sp" type="button">SP</button>
+          <div class="touch-punch-grid">
+            <button class="act-btn act-normal" data-act="lp" type="button">LP</button>
+            <button class="act-btn act-normal" data-act="hp" type="button">HP</button>
+            <button class="act-btn act-normal" data-act="lk" type="button">LK</button>
+            <button class="act-btn act-normal" data-act="hk" type="button">HK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 竖屏旋转提示（仅触屏竖屏显示） -->
+    <div id="rotate-hint" aria-live="polite">
+      <span>请横屏游玩</span>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
